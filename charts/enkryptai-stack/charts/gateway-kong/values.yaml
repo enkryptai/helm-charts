@@ -168,8 +168,15 @@ sync:
     enabled: false
   livenessProbe:
     enabled: false
+  # Ready only after the first decK sync has finished: the container writes
+  # /tmp/deck-synced once it succeeds (or is skipped because the OpenFGA IDs
+  # are not set yet). Without this, `helm upgrade --wait` can report success
+  # while the first sync is still running.
   readinessProbe:
-    enabled: false
+    enabled: true
+    exec:
+      command: ["sh", "-c", "test -f /tmp/deck-synced"]
+    periodSeconds: 5
 
 fluentBit:
   # Fluent Bit health endpoint (http_server and Health_Check are on in its config).

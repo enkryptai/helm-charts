@@ -74,7 +74,8 @@ if [ "$CheckInternalUserBasicAuth" = true ]; then
 
     if [ $jq_exit -ne 0 ]; then
       echo "Error: Invalid JSON response or missing .data array"
-      echo "Response was: $checkInternalUserBasicAuthResponseBody"
+      # Not the body itself: it holds the basic-auth credentials.
+      echo "Response length: ${#checkInternalUserBasicAuthResponseBody} bytes"
       exit 1
     fi
 
@@ -177,7 +178,8 @@ if [ "$CheckLeaderboardUserKeyAuth" = true ]; then
 
     if [ $jq_exit -ne 0 ]; then
       echo "Error: Invalid JSON response or missing .data array"
-      echo "Response was: $checkLeaderboardUserKeyAuthResponseBody"
+      # Not the body itself: it holds the leaderboard API key.
+      echo "Response length: ${#checkLeaderboardUserKeyAuthResponseBody} bytes"
       exit 1
     fi
 

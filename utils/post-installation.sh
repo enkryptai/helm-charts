@@ -165,7 +165,13 @@ restart_deployments() {
 wait_for_deployments() {
     log_info "Waiting for deployments..."
     kubectl rollout status deployment frontend -n "$NAMESPACE" --timeout=300s || log_warning "Frontend not ready"
-    kubectl rollout status deployment gateway-kong -n "$NAMESPACE" --timeout=300s || log_warning "Gateway-kong not ready"
+    # gateway-kong is Ready only after its first decK sync succeeds, so a
+    # failed rollout here means the Kong configuration was not applied.
+    if ! kubectl rollout status deployment gateway-kong -n "$NAMESPACE" --timeout=300s; then
+        log_error "Gateway-kong not ready: the Kong configuration sync likely failed."
+        log_error "Check: kubectl -n $NAMESPACE logs deploy/gateway-kong -c gateway-deck-sync"
+        exit 1
+    fi
     log_success "Deployments check complete"
 }
 

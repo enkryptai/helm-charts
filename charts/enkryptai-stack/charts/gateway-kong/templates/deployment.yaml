@@ -129,13 +129,25 @@ spec:
                 sleep 5
               done
 
-              /mnt/deck/kong-deck.sh
+              # A failed first sync stops the container, so the pod never
+              # becomes Ready and `helm upgrade --wait` fails instead of
+              # reporting success.
+              if ! /mnt/deck/kong-deck.sh; then
+                echo "Initial Kong configuration sync failed, exiting."
+                exit 1
+              fi
+              # The readiness probe (sync.readinessProbe) checks this file, so
+              # the pod is Ready only after the first sync has finished. A
+              # restarted container starts without it.
+              touch /tmp/deck-synced
 
-              # Keep the container running after sync
+              # Re-sync every hour. A failed re-sync is logged but does not stop
+              # the container and leaves the marker in place: stopping would
+              # take a serving gateway pod out of the Service. The next run
+              # retries.
               while true; do
                 sleep 3600  # Sleep for 1 hour
-                #  we can add periodic sync here
-                /mnt/deck/kong-deck.sh
+                /mnt/deck/kong-deck.sh || echo "Periodic Kong configuration sync failed (exit $?), retrying in 1 hour."
               done
           {{- with .Values.sync.startupProbe }}
           {{- if .enabled }}

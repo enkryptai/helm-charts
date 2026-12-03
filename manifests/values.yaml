@@ -409,7 +409,7 @@ enkryptai:
 
     service:
       type: ClusterIP
-      port: 80
+      port: 8000
       targetPort: 80
       name: http
 
@@ -424,7 +424,7 @@ enkryptai:
       enabled: true
       httpGet:
         path: /health
-        port: 8000
+        port: 80
       initialDelaySeconds: 90
       timeoutSeconds: 10
 
@@ -432,7 +432,7 @@ enkryptai:
       enabled: true
       httpGet:
         path: /health
-        port: 8000
+        port: 80
       initialDelaySeconds: 120
       timeoutSeconds: 30
 
